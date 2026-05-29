@@ -1,0 +1,31 @@
+name: Daily AI Product News
+
+on:
+  schedule:
+    # 08:30 Asia/Shanghai. GitHub cron uses UTC.
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  push-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    env:
+      WECHAT_PUSH_PROVIDER: serverchan
+      SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+      NEWS_WINDOW_HOURS: "24"
+      NEWS_FETCH_TAKE: "50"
+      NEWS_LIMIT: "5"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Push daily AI news to WeChat
+        run: python src/ai_news_bot.py
